@@ -88,4 +88,3 @@ export const rooms = [
   ...room,
 }));
 
-export const reviews = [];

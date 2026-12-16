@@ -28,7 +28,6 @@ import {
 } from "lucide-react";
 import {
   rooms,
-  reviews,
   WHATSAPP_NUMBER,
   PROPERTY,
 } from "./data/rooms";
@@ -41,14 +40,21 @@ const img = {
   about: "/images/about.webp",
   preview: "/images/preview.webp",
   plant: "/images/plant.webp",
-  bathroom1: "/images/bathroom1.webp",
-  bathroom2: "/images/bathroom2.webp",
-  bathroom3: "/images/bathroom3.webp"
+  bathroom1: "/images/bathroom1.jpeg",
+  bathroom2: "/images/bathroom2.jpeg",
+  bathroom3: "/images/bathroom3.jpeg",
+  banner: "/images/largegroupstay.webp"
 };
 
 function getRoomImage(room) {
   return room.image || img.ac;
 }
+
+const routeDirectionsUrl = `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(
+  "Pithapuram Railway Station"
+)}&destination=${encodeURIComponent(
+  `${PROPERTY.name}, ${PROPERTY.address || PROPERTY.locationLabel}`
+)}&travelmode=driving`;
 
 function Lotus() {
   return (
@@ -127,9 +133,6 @@ function MobileNavigation() {
 
       {moreOpen && (
         <nav className="mobile-more-menu" aria-label="More navigation">
-          <a href="#reviews" onClick={() => setMoreOpen(false)}>
-            Reviews
-          </a>
           <a href="#about" onClick={() => setMoreOpen(false)}>
             About us
           </a>
@@ -142,7 +145,7 @@ function MobileNavigation() {
           <span>Home</span>
         </a>
 
-        <a href="#location" className="mobile-nav-item">
+        <a href="#route" className="mobile-nav-item">
           <MapPin size={20} />
           <span>Find us</span>
         </a>
@@ -227,6 +230,12 @@ function Hero() {
           Pithapuram, Andhra Pradesh.
         </p>
 
+        <a className="hero-route-link" href="#route">
+          <MapPin size={17} />
+          <span>See the route from the railway station</span>
+          <ArrowRight size={17} />
+        </a>
+
         <a className="scroll-cue" href="#rooms">
           <span>
             SCROLL
@@ -235,6 +244,61 @@ function Hero() {
           </span>
           <ArrowDown size={20} strokeWidth={1.2} />
         </a>
+      </div>
+    </section>
+  );
+}
+
+function RouteSection() {
+  const [videoStarted, setVideoStarted] = useState(false);
+
+  return (
+    <section className="route-section" id="route">
+      <div className="route-copy">
+        <p className="eyebrow">GETTING HERE</p>
+        <h2>From Pithapuram Railway Station to your stay.</h2>
+        <p>
+          Watch the route from Pithapuram Railway Station and follow the way to
+          Shri Pada Rajyam Homestays.
+        </p>
+        <a
+          className="directions-button route-directions"
+          href={routeDirectionsUrl}
+          target="_blank"
+          rel="noreferrer"
+        >
+          <MapPin size={18} />
+          Directions from the station
+          <ArrowRight size={18} />
+        </a>
+      </div>
+
+      <div className="route-video-frame">
+        {videoStarted ? (
+          <iframe
+            src="https://www.youtube-nocookie.com/embed/m2GEKHQlvs0?autoplay=1&playsinline=1"
+            title="Route from Pithapuram Railway Station to Shri Pada Rajyam Homestays"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            referrerPolicy="strict-origin-when-cross-origin"
+            allowFullScreen
+          />
+        ) : (
+          <button
+            type="button"
+            className="route-video-poster"
+            onClick={() => setVideoStarted(true)}
+            aria-label="Play route video from Pithapuram Railway Station"
+          >
+            <img
+              src="/images/route-video-thumbnail.webp"
+              alt=""
+              loading="lazy"
+            />
+            <span className="route-placeholder-play" aria-hidden="true">
+              <Play size={26} fill="currentColor" />
+            </span>
+          </button>
+        )}
       </div>
     </section>
   );
@@ -431,7 +495,7 @@ function AboutSection({ onPreview }) {
       </div>
 
       <div className="about-plant">
-        <img src={img.plant} alt="" aria-hidden="true" loading="lazy" />
+        <img src={img.banner} alt="" aria-hidden="true" loading="lazy" />
         <span />
         <p>
           Comfort
@@ -663,99 +727,93 @@ function RoomEnquiryModal({ room, onClose }) {
 }
 
 function GallerySection() {
+  const guestPhotos = Array.from(
+    { length: 25 },
+    (_, index) => `/images/guest_images/guest-arrival_${index + 1}.jpeg`
+  );
+
   const galleryImages = [
     { src: img.hero, alt: "Guest room at Shri Pada Rajyam Homestays" },
     { src: img.entrance, alt: "Entrance at Shri Pada Rajyam Homestays" },
     { src: img.about, alt: "Interior of the accommodation" },
     { src: img.preview, alt: "Accommodation preview" },
-    { src: img.bathroom1, alt: "Guest bathroom" },
-    { src: img.bathroom2, alt: "Guest bathroom" },
-    { src: img.bathroom3, alt: "Guest bathroom" },
     ...rooms.map((room) => ({
       src: getRoomImage(room),
       alt: room.alt || room.name,
     })),
   ];
 
+  const bathroomImages = [img.bathroom1, img.bathroom2, img.bathroom3];
+
   return (
     <section className="gallery-section" id="gallery">
       <p className="eyebrow">GALLERY</p>
       <h2>A glimpse of your stay.</h2>
 
-      <div className="gallery-grid">
-        {galleryImages.map((image, index) => (
-          <figure className="gallery-item" key={`${image.src}-${index}`}>
-            <img src={image.src} alt={image.alt} loading="lazy" />
-          </figure>
-        ))}
-      </div>
-    </section>
-  );
-}
-
-function ReviewsSection() {
-  const averageRating =
-    reviews.length > 0
-      ? (
-          reviews.reduce((total, review) => total + review.rating, 0) /
-          reviews.length
-        ).toFixed(1)
-      : null;
-
-  return (
-    <section id="reviews" className="reviews-section">
-      <div className="reviews-inner">
-        <div className="reviews-heading">
-          <div>
-            <p className="eyebrow">GUEST EXPERIENCES</p>
-            <h2>
-              A few kind words
-              <br />
-              <em>about the stay.</em>
-            </h2>
+      <div className="gallery-guests">
+        <p className="eyebrow">GUEST MOMENTS</p>
+        <p className="gallery-guests-intro">
+          A few moments shared by our guests.
+        </p>
+        <div className="guest-feedback">
+          <div className="guest-feedback-copy">
+            <h3>What guests say</h3>
+            <p>
+              We’re grateful to every guest who has shared their kind words
+              and encouragement. Your trust means so much to us.
+            </p>
           </div>
-
-          <div className="reviews-rating">
-            {averageRating ? (
-              <span>
-                <Star size={17} fill="currentColor" />
-                {averageRating} average rating · {reviews.length} reviews
-              </span>
-            ) : (
-              "No verified guest reviews are available yet."
-            )}
+          <div
+            className="guest-rating"
+            aria-label="Five-star feedback shared directly by guests"
+          >
+            <div className="guest-rating-stars" aria-hidden="true">
+              {Array.from({ length: 5 }, (_, index) => (
+                <Star key={index} size={18} fill="currentColor" />
+              ))}
+            </div>
+            <span>5-star guest feedback</span>
+            <small>Shared directly with us</small>
           </div>
         </div>
-
-        <div className="reviews-grid">
-          {reviews.map((review, index) => (
-            <article className="review-card" key={review.id ?? index}>
-              <div
-                className="review-stars"
-                aria-label={`${review.rating} out of 5 stars`}
-              >
-                {Array.from({ length: 5 }, (_, starIndex) => (
-                  <Star
-                    key={starIndex}
-                    size={16}
-                    fill={starIndex < review.rating ? "currentColor" : "none"}
-                  />
-                ))}
-              </div>
-
-              <p className="review-text">“{review.text}”</p>
-
-              <div className="review-author">
-                <p>{review.name}</p>
-                <span>{review.visit}</span>
-              </div>
-            </article>
+        <div className="gallery-guest-grid">
+          {guestPhotos.map((src, index) => (
+            <figure className="gallery-guest-item" key={src}>
+              <img
+                src={src}
+                alt={`Guest arrival at Shri Pada Rajyam Homestays, photo ${index + 1}`}
+                loading="lazy"
+              />
+            </figure>
           ))}
         </div>
+      </div>
 
-        <p className="reviews-disclaimer">
-          Only genuine guest feedback that can be verified will be displayed.
-        </p>
+      <div className="gallery-stay">
+        <p className="eyebrow">STAY PHOTOS</p>
+        <div className="gallery-grid">
+          {galleryImages.map((image, index) => (
+            <figure className="gallery-item" key={`${image.src}-${index}`}>
+              <img src={image.src} alt={image.alt} loading="lazy" />
+            </figure>
+          ))}
+        </div>
+      </div>
+
+      <div className="gallery-bathrooms">
+        <p className="eyebrow">BATHROOMS</p>
+        <h3>A closer look at the bathrooms.</h3>
+        <div className="gallery-bathroom-grid">
+          {bathroomImages.map((src, index) => (
+            <figure className="gallery-bathroom-item" key={src}>
+              <img
+                src={src}
+                alt={`Guest bathroom ${index + 1}`}
+                loading="lazy"
+              />
+            </figure>
+          ))}
+        </div>
       </div>
     </section>
   );
@@ -855,7 +913,6 @@ function Footer() {
         <a href="#home">Home</a>
         <a href="#rooms">Rooms</a>
         <a href="#about">About</a>
-        <a href="#reviews">Reviews</a>
         <a href="#location">Location</a>
       </div>
       <small>© {new Date().getFullYear()} Shri Pada Rajyam Homestays</small>
@@ -926,13 +983,13 @@ export default function App() {
     <div className="site-shell">
       <main>
         <Hero />
+        <RouteSection />
         <RoomSection />
         <AmenitiesSection />
         <WelcomeSection />
         <AboutSection onPreview={() => setPreviewOpen(true)} />
         <RoomDetails onEnquire={setEnquiryRoom} />
         <GallerySection />
-        <ReviewsSection />
         <LocationSection />
         <ContactSection />
       </main>
